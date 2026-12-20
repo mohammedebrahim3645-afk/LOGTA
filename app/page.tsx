@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, useEffect, type FormEvent, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
 import { ArrowLeft, ArrowUpLeft, CheckCircle2, Phone, MessageCircle, Sofa, Armchair, MapPin, Menu, X, Sparkles } from "lucide-react";
 
@@ -35,6 +35,11 @@ export default function Home() {
   const [submitting,setSubmitting] = useState(false);
   const [submitError,setSubmitError] = useState("");
   const [menu,setMenu] = useState(false);
+  const [requestId,setRequestId] = useState<string | null>(null);
+  const [editToken,setEditToken] = useState<string | null>(null);
+  const [expiresAt,setExpiresAt] = useState<number | null>(null);
+  const [secondsLeft,setSecondsLeft] = useState(600);
+  useEffect(()=>{ if(!expiresAt) return; const tick=()=>setSecondsLeft(Math.max(0,Math.ceil((expiresAt-Date.now())/1000))); tick(); const timer=window.setInterval(tick,1000); return ()=>window.clearInterval(timer); },[expiresAt]);
   const update = (key:keyof FormValues,value:string) => setValues(v=>({...v,[key]:value}));
   const details = mode === "buy"
     ? ["طلب شراء كنب من لُقطة","الاسم: "+values.name,"رقم الجوال: "+values.phone,"المدينة: "+values.city,"الحي: "+values.district,"الستايل: "+values.style,"اللون: "+values.color,"الكمية / التكوين: "+values.sofas,"الكراسي الإضافية: "+values.chairs,"مساحة المكان: "+values.space,"الحالة المطلوبة: "+values.conditionPreference,"الميزانية: "+(values.budget || "مرنة / غير محددة"),"التوصيل: "+values.delivery,"موعد الاحتياج: "+values.timeframe,"ملاحظات: "+(values.notes || "لا يوجد")]
@@ -45,8 +50,25 @@ export default function Home() {
     setSubmitting(true);
     setSubmitError("");
     try {
-      const { error } = await supabase.from("requests").insert({ type: mode, data: values });
-      if (error) throw error;
+      if (requestId && editToken && expiresAt && Date.now() < expiresAt) {
+        const { data, error } = await supabase.rpc("update_request_with_token", {
+          p_id: requestId, p_token: editToken, p_data: values
+        });
+        if (error) throw error;
+        if (data !== true) throw new Error("Edit window expired or invalid token");
+      } else {
+        const id = crypto.randomUUID();
+        const token = crypto.randomUUID() + crypto.randomUUID();
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+        const tokenHash = Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+        const deadline = Date.now() + 10 * 60 * 1000;
+        const { error } = await supabase.from("requests").insert({
+          id, type: mode, data: values, edit_token_hash: tokenHash,
+          editable_until: new Date(deadline).toISOString()
+        });
+        if (error) throw error;
+        setRequestId(id); setEditToken(token); setExpiresAt(deadline); setSecondsLeft(600);
+      }
       setSent(true);
     } catch (error) {
       console.error("LOGTA request submission failed", error);
@@ -55,7 +77,7 @@ export default function Home() {
       setSubmitting(false);
     }
   };
-  const changeMode = (next:Mode) => { setMode(next); setSent(false); setSubmitError(""); setValues(initial); };
+  const changeMode = (next:Mode) => { setMode(next); setSent(false); setSubmitError(""); setValues(initial); setRequestId(null); setEditToken(null); setExpiresAt(null); setSecondsLeft(600); };
 
   return <main className="new-site">
     <div className="topline"><span>سوق الكنب والأثاث في السعودية</span><span>لُقطة حلوة تبدأ من هنا ✳</span></div>
@@ -87,7 +109,7 @@ export default function Home() {
           <button type="button" className={mode==="buy"?"order-tab active":"order-tab"} onClick={()=>changeMode("buy")}><Sofa size={19}/><span><b>عايز أشتري كنب</b><small>حدد احتياجك عشان ندوّرلك</small></span></button>
           <button type="button" className={mode==="sell"?"order-tab active":"order-tab"} onClick={()=>changeMode("sell")}><Armchair size={19}/><span><b>عايز أبيع كنب</b><small>سجّل بيانات المعروض للبيع</small></span></button>
         </div>
-        {sent ? <div className="success-panel"><span className="success-icon"><CheckCircle2 size={34}/></span><span className="eyebrow">YOUR REQUEST IS READY</span><h3>{mode==="buy"?"طلب الشراء جاهز!":"عرض البيع جاهز!"}</h3><p>اضغط على واتساب لإرسال التفاصيل مباشرة، أو اتصل بينا على الرقم ده وهنكمل معاك.</p><a className="phone-number" href={"tel:"+PHONE} dir="ltr">{PHONE}</a><div className="success-actions"><a className="whatsapp-button" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={18}/> {mode==="buy"?"ابعت طلب الشراء على واتساب":"ابعت عرض البيع على واتساب"}</a><a className="call-button" href={"tel:"+PHONE}><Phone size={17}/> اتصل الآن</a></div><button className="edit-request" onClick={()=>setSent(false)}>رجوع لمراجعة البيانات</button></div> :
+        {sent ? <div className="success-panel"><span className="success-icon"><CheckCircle2 size={34}/></span><span className="eyebrow">YOUR REQUEST IS READY</span><h3>{mode==="buy"?"طلب الشراء جاهز!":"عرض البيع جاهز!"}</h3><p>تم تسجيل طلبك بنجاح. تقدر تعدّل نفس الطلب خلال العشر دقائق القادمة، وأي تعديل هيحدّث الطلب الموجود بدل إنشاء طلب جديد.</p><div className="edit-countdown" aria-live="polite"><span>الوقت المتبقي للتعديل</span><b>{Math.floor(secondsLeft/60).toString().padStart(2,"0")}:{(secondsLeft%60).toString().padStart(2,"0")}</b></div><a className="phone-number" href={"tel:"+PHONE} dir="ltr">{PHONE}</a><div className="success-actions"><a className="whatsapp-button" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={18}/> {mode==="buy"?"ابعت طلب الشراء على واتساب":"ابعت عرض البيع على واتساب"}</a><a className="call-button" href={"tel:"+PHONE}><Phone size={17}/> اتصل الآن</a></div><button className="edit-request" disabled={secondsLeft===0} onClick={()=>setSent(false)}>{secondsLeft>0?"تعديل نفس الطلب":"انتهت مهلة التعديل"}</button></div> :
         <form className="order-form" onSubmit={submit}>
           <div className="form-heading"><span className="form-step">{mode==="buy"?"01 / BUYER REQUEST":"01 / SELLER LISTING"}</span><h3>{mode==="buy"?"خلّينا نعرف الكنب اللي محتاجه":"عرّفنا على الكنب اللي هتعرضه"}</h3><p>{mode==="buy"?"جاوب على الأسئلة دي عشان نقدر نفهم ذوقك واحتياج بيتك وميزانيتك.":"معلومات واضحة عن حالة الكنب وسعره ومكانه تساعدنا نراجع عرضك بسرعة."}</p></div>
           <div className="fields-grid">
