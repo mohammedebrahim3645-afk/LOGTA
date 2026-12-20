@@ -50,7 +50,8 @@ export default function Home() {
     setSubmitting(true);
     setSubmitError("");
     try {
-      if (requestId && editToken && expiresAt && Date.now() < expiresAt) {
+      if (requestId && editToken) {
+        if (!expiresAt || Date.now() >= expiresAt) throw new Error("Edit window expired");
         const { data, error } = await supabase.rpc("update_request_with_token", {
           p_id: requestId, p_token: editToken, p_data: values
         });
@@ -72,7 +73,7 @@ export default function Home() {
       setSent(true);
     } catch (error) {
       console.error("LOGTA request submission failed", error);
-      setSubmitError("حصلت مشكلة أثناء حفظ الطلب. راجع اتصالك وحاول مرة تانية، أو تواصل معنا على واتساب.");
+      setSubmitError(requestId ? "انتهت مهلة التعديل أو تعذر تحديث الطلب. لن ننشئ طلبًا جديدًا بدلًا منه." : "حصلت مشكلة أثناء حفظ الطلب. راجع اتصالك وحاول مرة تانية، أو تواصل معنا على واتساب.");
     } finally {
       setSubmitting(false);
     }
