@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, ArrowUpLeft, CheckCircle2, Phone, MessageCircle, Sofa, Armchair, MapPin, Menu, X, Sparkles } from "lucide-react";
 
 const PHONE = "0570324724";
@@ -12,7 +12,7 @@ type FormValues = {
 };
 const initial: FormValues = { name:"", phone:"", city:"الرياض", district:"", color:"", sofas:"", chairs:"لا", space:"", budget:"", notes:"" };
 
-function Field({label,children}:{label:string;children:React.ReactNode}) {
+function Field({label,children}:{label:string;children:ReactNode}) {
   return <label className="order-field"><span>{label}</span>{children}</label>;
 }
 
@@ -31,7 +31,7 @@ export default function Home() {
     "ملاحظات: "+(values.notes || "لا يوجد")
   ].join("\n");
   const whatsapp = "https://wa.me/"+WA+"?text="+encodeURIComponent(message);
-  const submit = (e:React.FormEvent<HTMLFormElement>) => { e.preventDefault(); setSent(true); };
+  const submit = (e:FormEvent<HTMLFormElement>) => { e.preventDefault(); setSent(true); };
   const changeMode = (next:Mode) => { setMode(next); setSent(false); setValues(initial); };
 
   return <main className="new-site">
