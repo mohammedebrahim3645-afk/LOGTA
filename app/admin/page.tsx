@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { RefreshCw, LogOut, PackageSearch, Phone, MapPin, Clock3 } from "lucide-react";
+import { RefreshCw, LogOut, PackageSearch, Phone, MapPin, Clock3, Trash2 } from "lucide-react";
 
 type RequestRow = {
   id:string; type:"buy"|"sell"; data:Record<string,string>;
@@ -40,6 +40,14 @@ export default function AdminDashboard() {
     setRows(current=>current.map(row=>row.id===id?{...row,status}:row));
   }
 
+  async function deleteRequest(id:string) {
+    if (!window.confirm("متأكد إنك عايز تحذف الطلب نهائيًا؟")) return;
+    const { error } = await supabase.from("requests").delete().eq("id",id);
+    if (error) { setMessage("تعذر حذف الطلب. تأكد من تشغيل تحديث قاعدة البيانات وصلاحيات الإدارة."); return; }
+    setRows(current=>current.filter(row=>row.id!==id));
+    setMessage("تم حذف الطلب.");
+  }
+
   async function logout() {
     await supabase.auth.signOut();
     router.replace("/admin/login");
@@ -65,7 +73,7 @@ export default function AdminDashboard() {
           <h2>{row.data.name || "بدون اسم"} <small>{row.data.phone || ""}</small></h2>
           <div className="admin-meta"><span><MapPin size={14}/>{[row.data.city,row.data.district].filter(Boolean).join(" - ")}</span>{row.data.phone && <a href={"tel:"+row.data.phone}><Phone size={14}/>{row.data.phone}</a>}</div>
           <div className="admin-details">{Object.entries(row.data).filter(([,value])=>Boolean(value)).map(([key,value])=><div key={key}><b>{keyLabel(key)}</b><span>{value}</span></div>)}</div>
-          <div className="admin-id">رقم الطلب: {row.id}</div>
+          <div className="admin-card-actions"><div className="admin-id">رقم الطلب: {row.id}</div><button type="button" className="admin-delete" onClick={()=>void deleteRequest(row.id)}><Trash2 size={15}/> حذف الطلب</button></div>
         </article>)}</div>}
     </section>
   </main>;
