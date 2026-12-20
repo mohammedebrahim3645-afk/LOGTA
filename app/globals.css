@@ -13,3 +13,17 @@
 
 .form-divider{grid-column:1/-1;display:flex;align-items:center;gap:14px;margin:8px 0 0;color:#8a927f;font-size:11px;font-weight:600}.form-divider:after{content:"";height:1px;background:#e9e6de;flex:1}
 @media(max-width:680px){.form-divider{grid-column:auto}}
+
+
+/* Request chooser and modal */
+.request-choices{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1000px;margin:0 auto}
+.request-choice{display:flex;align-items:center;gap:17px;text-align:right;padding:25px 27px;background:#fffefa;border:1px solid #e5e1d8;border-radius:7px;color:#303a30;box-shadow:0 12px 35px rgba(36,43,34,.045);transition:transform .2s,border-color .2s,box-shadow .2s}
+.request-choice:hover{transform:translateY(-3px);border-color:#9ba68c;box-shadow:0 18px 40px rgba(36,43,34,.08)}
+.request-choice>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:7px}
+.request-choice b{font-size:16px}.request-choice small{font-size:11px;color:#858b80}.request-choice>svg{color:#879471}
+.choice-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#edf0e8;color:#647653;flex:none}
+.modal-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(20,27,21,.68);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+.modal-card{position:relative;width:min(100%,980px);max-height:calc(100vh - 48px);overflow-y:auto;margin:auto;box-shadow:0 30px 100px rgba(0,0,0,.28)}
+.modal-close{position:absolute;top:17px;left:18px;z-index:2;width:38px;height:38px;border:1px solid #e5e1d8;background:#fffefa;border-radius:50%;display:grid;place-items:center;color:#4a5546}
+.submit-order:disabled{opacity:.65;cursor:wait;transform:none}.submit-error{background:#fff1ed;color:#a33d2e;padding:12px 14px;border-radius:4px;font-size:12px;margin:18px 0 0}
+@media(max-width:680px){.request-choices{grid-template-columns:1fr;gap:10px}.request-choice{padding:18px}.request-choice b{font-size:14px}.modal-backdrop{padding:8px;align-items:flex-start}.modal-card{max-height:calc(100vh - 16px);border-radius:7px}.modal-close{top:10px;left:10px;width:34px;height:34px}.modal-card .order-tabs{padding-top:48px}}
