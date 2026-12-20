@@ -13,7 +13,7 @@ create or replace function public.update_request_with_token(
 returns boolean
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 begin
   if p_data is null or jsonb_typeof(p_data) <> 'object' then
@@ -23,7 +23,7 @@ begin
   update public.requests
   set data = p_data
   where id = p_id
-    and edit_token_hash = encode(digest(p_token, 'sha256'), 'hex')
+    and edit_token_hash = encode(extensions.digest(p_token, 'sha256'), 'hex')
     and editable_until is not null
     and editable_until >= now();
 
