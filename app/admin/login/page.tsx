@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { LockKeyhole, ArrowLeft } from "lucide-react";
 
@@ -32,7 +33,7 @@ export default function AdminLogin() {
       <label>كلمة المرور<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="كلمة مرور حساب الإدارة"/></label>
       {error && <div className="admin-error" role="alert">{error}</div>}
       <button type="submit" disabled={loading}>{loading?"جاري الدخول...":"تسجيل الدخول"} <ArrowLeft size={17}/></button>
-      <a href="/" className="admin-back">العودة للموقع</a>
+      <Link href="/" className="admin-back">العودة للموقع</Link>
     </form>
   </main>;
 }
