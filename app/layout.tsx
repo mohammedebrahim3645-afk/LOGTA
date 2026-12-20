@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "لُقطة | كل قعدة وراها لُقطة",
-  description: "اكتشف كنب وأثاث مستعمل بحالة ممتازة وأسعار مناسبة في السعودية. بيع واشتري على لُقطة.",
+  description: "لُقطة — سوق الكنب والأثاث المستعمل في السعودية. اكتشف اختيارات تناسب ذوقك وميزانيتك، أو اعرض أثاثك للبيع بسهولة.",
   applicationName: "LOGTA",
   keywords: ["كنب مستعمل", "أثاث مستعمل", "ركنات", "السعودية", "لُقطة"],
   openGraph: { title: "لُقطة LOGTA", description: "كل قعدة وراها لُقطة", locale: "ar_SA", type: "website" },
