@@ -127,8 +127,34 @@ export default function Home() {
       </div></div>}
     </div></section>
 
+    <section className="why-logta-section">
+      <div className="wrap">
+        <div className="section-top"><div><span className="eyebrow">THE LOGTA DIFFERENCE</span><h2>مش بس كنب… <em>راحة بال.</em></h2></div><p>تجربة أسهل من أول بحث لحد ما القطعة توصل بيتك.</p></div>
+        <div className="benefit-grid">
+          <article className="benefit-card benefit-featured"><span className="benefit-number">01</span><div className="benefit-icon"><Sparkles size={23}/></div><h3>اختيارات على ذوقك</h3><p>بدل ما تلف كتير، ابعت مواصفاتك وميزانيتك وفريق لُقطة يساعدك توصل للأنسب.</p><small>MADE AROUND YOUR NEEDS</small></article>
+          <article className="benefit-card"><span className="benefit-number">02</span><div className="benefit-icon"><CheckCircle2 size={23}/></div><h3>تفاصيل أوضح</h3><p>نهتم بمعرفة حالة القطعة وملاحظاتها قبل ما تكمل قرارك.</p></article>
+          <article className="benefit-card"><span className="benefit-number">03</span><div className="benefit-icon"><MapPin size={23}/></div><h3>حسب مدينتك</h3><p>حدد مدينتك وحيّك عشان نراعي الموقع والتوصيل من البداية.</p></article>
+          <article className="benefit-card"><span className="benefit-number">04</span><div className="benefit-icon"><MessageCircle size={23}/></div><h3>تواصل مباشر</h3><p>تفاصيل طلبك توصلنا، وتقدر تكمل معانا بسهولة عبر واتساب أو الاتصال.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section className="style-section wrap">
+      <div className="section-top"><div><span className="eyebrow">FIND YOUR FEEL</span><h2>إيه ستايل <em>بيتك؟</em></h2></div><p>اختار الإحساس اللي بتحبه وابدأ طلبك.</p></div>
+      <div className="style-grid">
+        <button className="style-tile style-modern" onClick={()=>{changeMode("buy");update("style","مودرن");setModalOpen(true);}}><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85" alt="غرفة معيشة مودرن"/><span><small>01 / CLEAN LINES</small><b>مودرن وهادي</b><i>ابدأ طلبك <ArrowLeft size={15}/></i></span></button>
+        <button className="style-tile style-warm" onClick={()=>{changeMode("buy");update("style","بسيط / مينيمال");setModalOpen(true);}}><img src="https://images.unsplash.com/photo-1600210491369-e753d80a41f3?auto=format&fit=crop&w=900&q=85" alt="كنب بألوان دافئة"/><span><small>02 / WARM & COZY</small><b>دافي ومريح</b><i>ابدأ طلبك <ArrowLeft size={15}/></i></span></button>
+        <button className="style-tile style-classic" onClick={()=>{changeMode("buy");update("style","كلاسيك");setModalOpen(true);}}><img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=85" alt="أثاث كلاسيكي أنيق"/><span><small>03 / TIMELESS</small><b>كلاسيك أنيق</b><i>ابدأ طلبك <ArrowLeft size={15}/></i></span></button>
+      </div>
+    </section>
+
+    <section className="promise-band">
+      <div className="wrap promise-inner"><div><span className="eyebrow">A SMARTER SECOND LIFE</span><h2>قطعة حلوة…<br/><em>وفرصة أحلى.</em></h2><p>خلّي الأثاث اللي لسه فيه عمر يلاقي بيت جديد، وخلي بيتك ياخد اللي يستاهله بسعر يناسبك.</p><div className="promise-actions"><button onClick={()=>{changeMode("buy");setModalOpen(true);}}>بدور على كنب <ArrowLeft size={16}/></button><button onClick={()=>{changeMode("sell");setModalOpen(true);}}>عندي كنب أبيعه <ArrowLeft size={16}/></button></div></div><div className="promise-stamp"><span>LOGTA</span><b>اختيار أذكى<br/>لبيتك.</b><small>BUY BETTER. LIVE BETTER.</small></div></div>
+    </section>
+
     <section className="how-section wrap" id="how"><div className="section-top"><div><span className="eyebrow">SIMPLE AS IT SHOULD BE</span><h2>ثلاث خطوات و<em>خلاص.</em></h2></div></div><div className="how-grid"><article><span>01</span><Sparkles/><h3>اختار مسارك</h3><p>نموذج الشراء مختلف عن عرض البيع، وكل واحد له تفاصيله.</p></article><article><span>02</span><MessageCircle/><h3>ابعت التفاصيل</h3><p>راجع بياناتك وابعتها لفريق لُقطة على واتساب.</p></article><article><span>03</span><CheckCircle2/><h3>نكمل سوا</h3><p>نتواصل معاك ونرتب الخطوة المناسبة لطلبك أو عرضك.</p></article></div></section>
 
+    <a className="floating-whatsapp" href={"https://wa.me/"+WA} target="_blank" rel="noreferrer" aria-label="تواصل مع لُقطة على واتساب"><MessageCircle size={21}/><span>اسألنا على واتساب</span></a>
     <footer className="footer-new"><div className="wrap footer-row"><a href="#" className="wordmark"><span className="logo-symbol">ل</span><span>لُقطة<small>LOGTA / SAUDI SOFA MARKET</small></span></a><a href={"https://wa.me/"+WA} target="_blank" rel="noreferrer" className="footer-contact"><MessageCircle size={16}/> تواصل مع لُقطة</a><small>© 2026 LOGTA — لُقطة تليق ببيتك.</small></div></footer>
   </main>;
 }
