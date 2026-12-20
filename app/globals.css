@@ -102,3 +102,15 @@
 .floating-whatsapp:hover{transform:translateY(-3px);background:#31583a}
 @media(max-width:950px){.benefit-grid{grid-template-columns:repeat(2,1fr)}.style-tile{height:320px}.promise-stamp{width:200px;height:200px}}
 @media(max-width:680px){.why-logta-section{padding:63px 0 68px}.benefit-grid{grid-template-columns:1fr 1fr;gap:8px}.benefit-card{min-height:210px;padding:19px 14px}.benefit-icon{width:39px;height:39px;margin-bottom:19px}.benefit-card h3{font-size:14px}.benefit-card p{font-size:10px}.benefit-card>small{font-size:7px;letter-spacing:1px}.style-section{padding-top:63px;padding-bottom:67px}.style-grid{grid-template-columns:1fr;gap:10px}.style-tile{height:270px}.style-tile b{font-size:22px}.promise-band{padding:57px 0}.promise-inner{align-items:flex-start;gap:25px}.promise-inner h2{font-size:38px}.promise-inner p{font-size:11px}.promise-stamp{width:112px;height:112px;margin-top:38px;gap:5px}.promise-stamp:before,.promise-stamp:after{inset:5px}.promise-stamp span{font-size:7px;letter-spacing:2px}.promise-stamp b{font-size:13px}.promise-stamp small{font-size:5px;letter-spacing:.5px}.promise-actions{gap:7px}.promise-actions button{padding:12px;font-size:10px}.floating-whatsapp{right:12px;bottom:13px;padding:12px;border-radius:50%;width:48px;height:48px;justify-content:center}.floating-whatsapp span{display:none}}
+
+
+/* Ten-minute edit timer and admin delete action */
+.edit-countdown{display:flex;align-items:center;gap:15px;padding:11px 18px;margin:4px 0 16px;background:#f0f2eb;border:1px solid #e0e6d8;border-radius:5px;color:#66745a}
+.edit-countdown span{font-size:11px}
+.edit-countdown b{font:700 22px 'DM Sans';letter-spacing:1px;color:#344332;direction:ltr}
+.edit-request:disabled{color:#a3a69c;cursor:not-allowed;text-decoration:none}
+.admin-card-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #eeece5}
+.admin-card-actions .admin-id{margin:0}
+.admin-delete{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #ead4d0;background:#fff8f6;color:#a4483d;border-radius:4px;font-size:10px;transition:background .2s}
+.admin-delete:hover{background:#fce9e5}
+@media(max-width:650px){.admin-card-actions{align-items:flex-start;flex-direction:column}.edit-countdown{gap:10px}.edit-countdown b{font-size:20px}}
