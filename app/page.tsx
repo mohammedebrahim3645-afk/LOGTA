@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
+import { supabase } from "@/lib/supabase";
 import { ArrowLeft, ArrowUpLeft, CheckCircle2, Phone, MessageCircle, Sofa, Armchair, MapPin, Menu, X, Sparkles } from "lucide-react";
 
 const PHONE = "0570324724";
@@ -30,14 +31,31 @@ export default function Home() {
   const [mode,setMode] = useState<Mode>("buy");
   const [values,setValues] = useState<FormValues>(initial);
   const [sent,setSent] = useState(false);
+  const [modalOpen,setModalOpen] = useState(false);
+  const [submitting,setSubmitting] = useState(false);
+  const [submitError,setSubmitError] = useState("");
   const [menu,setMenu] = useState(false);
   const update = (key:keyof FormValues,value:string) => setValues(v=>({...v,[key]:value}));
   const details = mode === "buy"
     ? ["طلب شراء كنب من لُقطة","الاسم: "+values.name,"رقم الجوال: "+values.phone,"المدينة: "+values.city,"الحي: "+values.district,"الستايل: "+values.style,"اللون: "+values.color,"الكمية / التكوين: "+values.sofas,"الكراسي الإضافية: "+values.chairs,"مساحة المكان: "+values.space,"الحالة المطلوبة: "+values.conditionPreference,"الميزانية: "+(values.budget || "مرنة / غير محددة"),"التوصيل: "+values.delivery,"موعد الاحتياج: "+values.timeframe,"ملاحظات: "+(values.notes || "لا يوجد")]
     : ["عرض بيع كنب إلى لُقطة","الاسم: "+values.name,"رقم الجوال: "+values.phone,"المدينة: "+values.city,"الحي / موقع المعاينة: "+values.district,"نوع المعروض: "+values.itemType,"عدد قطع الكنب: "+values.sofas,"عدد الكراسي: "+values.chairs,"اللون: "+values.color,"حالة الكنب: "+values.condition,"عمر الكنب: "+values.age,"السعر المطلوب: "+values.price+" ريال","السعر: "+values.negotiable,"الاستلام: "+values.pickup,"تفاصيل الحالة والعيوب: "+(values.notes || "لا يوجد")];
   const whatsapp = "https://wa.me/"+WA+"?text="+encodeURIComponent(details.join("\n"));
-  const submit = (e:FormEvent<HTMLFormElement>) => { e.preventDefault(); setSent(true); };
-  const changeMode = (next:Mode) => { setMode(next); setSent(false); setValues(initial); };
+  const submit = async (e:FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const { error } = await supabase.from("requests").insert({ type: mode, data: values });
+      if (error) throw error;
+      setSent(true);
+    } catch (error) {
+      console.error("LOGTA request submission failed", error);
+      setSubmitError("حصلت مشكلة أثناء حفظ الطلب. راجع اتصالك وحاول مرة تانية، أو تواصل معنا على واتساب.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+  const changeMode = (next:Mode) => { setMode(next); setSent(false); setSubmitError(""); setValues(initial); };
 
   return <main className="new-site">
     <div className="topline"><span>سوق الكنب والأثاث في السعودية</span><span>لُقطة حلوة تبدأ من هنا ✳</span></div>
@@ -54,7 +72,17 @@ export default function Home() {
 
     <section className="order-section" id="request"><div className="wrap order-wrap">
       <div className="section-top"><div><span className="eyebrow">TELL US WHAT YOU NEED</span><h2>خلّينا نوصلك <em>باللُقطة.</em></h2></div><p>اختار نوع العملية، وهتلاقي نموذج معمول مخصوص ليها.</p></div>
-      <div className="order-card">
+      <div className="request-choices">
+        <button type="button" className="request-choice" onClick={()=>{changeMode("buy");setModalOpen(true);}}>
+          <span className="choice-icon"><Sofa size={24}/></span><span><b>عايز أشتري كنب</b><small>قولنا بتدور على إيه وإحنا نساعدك تلاقيه.</small></span><ArrowLeft/>
+        </button>
+        <button type="button" className="request-choice" onClick={()=>{changeMode("sell");setModalOpen(true);}}>
+          <span className="choice-icon"><Armchair size={24}/></span><span><b>عايز أبيع كنب</b><small>سجّل بيانات الكنب والسعر المطلوب.</small></span><ArrowLeft/>
+        </button>
+      </div>
+      {modalOpen && <div className="modal-backdrop" onMouseDown={(e)=>{if(e.target===e.currentTarget)setModalOpen(false);}}>
+      <div className="order-card modal-card" onMouseDown={e=>e.stopPropagation()}>
+        <button type="button" className="modal-close" onClick={()=>setModalOpen(false)} aria-label="إغلاق"><X size={20}/></button>
         <div className="order-tabs" role="tablist" aria-label="نوع الطلب">
           <button type="button" className={mode==="buy"?"order-tab active":"order-tab"} onClick={()=>changeMode("buy")}><Sofa size={19}/><span><b>عايز أشتري كنب</b><small>حدد احتياجك عشان ندوّرلك</small></span></button>
           <button type="button" className={mode==="sell"?"order-tab active":"order-tab"} onClick={()=>changeMode("sell")}><Armchair size={19}/><span><b>عايز أبيع كنب</b><small>سجّل بيانات المعروض للبيع</small></span></button>
@@ -92,10 +120,11 @@ export default function Home() {
             <Field label={mode==="buy"?"الحي اللي تبي التوصيل له":"الحي / موقع الكنب للمعاينة"}><input required value={values.district} onChange={e=>update("district",e.target.value)} placeholder="مثال: حي النرجس، الرياض"/></Field>
             {mode==="buy" && <Field label="تفاصيل إضافية (اختياري)"><textarea value={values.notes} onChange={e=>update("notes",e.target.value)} placeholder="مثلاً: مقاس محدد، نوع قماش، وجود أطفال..." rows={3}/></Field>}
           </div>
-          <div className="form-bottom"><span><MapPin size={16}/> {mode==="buy"?"هنستخدم تفضيلاتك عشان نبحث عن الأنسب.":"هنراجع تفاصيل المعروض والسعر وموقعه."}</span><button className="submit-order" type="submit">{mode==="buy"?"إرسال طلب الشراء":"إرسال عرض البيع"} <ArrowLeft size={18}/></button></div>
-          <p className="privacy-note">بالضغط على التأكيد، هتظهرلك بيانات التواصل لإرسال التفاصيل على واتساب. البيانات مش بتتنشر على الموقع.</p>
+          {submitError && <p className="submit-error" role="alert">{submitError}</p>}
+          <div className="form-bottom"><span><MapPin size={16}/> {mode==="buy"?"هنستخدم تفضيلاتك عشان نبحث عن الأنسب.":"هنراجع تفاصيل المعروض والسعر وموقعه."}</span><button className="submit-order" type="submit" disabled={submitting}>{submitting?"جاري حفظ الطلب...":mode==="buy"?"تأكيد طلب الشراء":"تأكيد عرض البيع"} <ArrowLeft size={18}/></button></div>
+          <p className="privacy-note">بياناتك بتتحفظ بشكل آمن لمراجعة طلبك، ومش بتظهر للزوار.</p>
         </form>}
-      </div>
+      </div></div>}
     </div></section>
 
     <section className="how-section wrap" id="how"><div className="section-top"><div><span className="eyebrow">SIMPLE AS IT SHOULD BE</span><h2>ثلاث خطوات و<em>خلاص.</em></h2></div></div><div className="how-grid"><article><span>01</span><Sparkles/><h3>اختار مسارك</h3><p>نموذج الشراء مختلف عن عرض البيع، وكل واحد له تفاصيله.</p></article><article><span>02</span><MessageCircle/><h3>ابعت التفاصيل</h3><p>راجع بياناتك وابعتها لفريق لُقطة على واتساب.</p></article><article><span>03</span><CheckCircle2/><h3>نكمل سوا</h3><p>نتواصل معاك ونرتب الخطوة المناسبة لطلبك أو عرضك.</p></article></div></section>
