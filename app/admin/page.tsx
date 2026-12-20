@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { RefreshCw, LogOut, PackageSearch, Phone, MapPin, Clock3 } from "lucide-react";
 
@@ -47,7 +48,7 @@ export default function AdminDashboard() {
   const visible = rows.filter(row=>filter==="all" || row.type===filter);
   return <main className="admin-dashboard" dir="rtl">
     <header className="admin-header">
-      <a href="/" className="admin-brand"><b>لُقطة</b><span>LOGTA / ADMIN</span></a>
+      <Link href="/" className="admin-brand"><b>لُقطة</b><span>LOGTA / ADMIN</span></Link>
       <div><button onClick={()=>void load()} className="admin-icon-button" aria-label="تحديث"><RefreshCw size={17}/></button><button onClick={logout} className="admin-logout"><LogOut size={16}/> خروج</button></div>
     </header>
     <section className="admin-content">
